@@ -22,6 +22,12 @@ config SB_ED25519
 config SB_RSA_PSS2048
 	bool
 
+config SB_ML_DSA_44
+	bool
+
+config SB_ML_DSA_65
+	bool
+
 config SB_SHA256
 	bool
 
@@ -33,12 +39,16 @@ config SB_SIGNATURE_LEN
 	default 64 if SB_ECDSA_SECP256R1
 	default 64 if SB_ED25519
 	default 256 if SB_RSA_PSS2048
+	default 2420 if SB_ML_DSA_44
+	default 3309 if SB_ML_DSA_65
 
 config SB_PUBLIC_KEY_LEN
 	int
 	default 64 if SB_ECDSA_SECP256R1
 	default 32 if SB_ED25519
 	default 256 if SB_RSA_PSS2048
+	default 1312 if SB_ML_DSA_44
+	default 1952 if SB_ML_DSA_65
 
 config SB_HASH_LEN
 	def_int 64 if SB_SHA512
@@ -91,6 +101,32 @@ config SB_CRYPTO_PSA_ED25519
 	help
 	  Use PSA crypto for ed25519 support.
 
+config SB_CRYPTO_PSA_ML_DSA_44
+	bool "PSA ML-DSA-44 (FIPS 204) post-quantum signature support"
+	depends on PSA_CRYPTO
+	select SB_ML_DSA_44
+	select PSA_WANT_ALG_ML_DSA
+	select PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY
+	select PSA_WANT_ML_DSA_KEY_SIZE_44
+	select PSA_WANT_ALG_SHAKE128
+	select PSA_WANT_ALG_SHAKE256
+	help
+	  Use PSA Crypto (nRF54L15 CRACEN) for pure post-quantum ML-DSA-44
+	  signature verification. No classical EC/RSA algorithms required.
+
+config SB_CRYPTO_PSA_ML_DSA_65
+	bool "PSA ML-DSA-65 (FIPS 204) post-quantum signature support"
+	depends on PSA_CRYPTO
+	select SB_ML_DSA_65
+	select PSA_WANT_ALG_ML_DSA
+	select PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY
+	select PSA_WANT_ML_DSA_KEY_SIZE_65
+	select PSA_WANT_ALG_SHAKE128
+	select PSA_WANT_ALG_SHAKE256
+	help
+	  Use PSA Crypto (nRF54L15 CRACEN) for pure post-quantum ML-DSA-65
+	  signature verification. No classical EC/RSA algorithms required.
+
 	#config SB_CRYPTO_OBERON_RSA_2048
 	#	bool #"Software RSA-PSS 2048-bits"
 	#	select NRF_OBERON
@@ -127,6 +163,7 @@ endchoice
 
 choice SB_CRYPTO_HASH
 	prompt "Hashing Implementation"
+	default SB_CRYPTO_PSA_SHA256 if SB_CRYPTO_PSA_ML_DSA_44 || SB_CRYPTO_PSA_ML_DSA_65
 	default SB_CRYPTO_NONE if SB_CRYPTO_PSA_ED25519
 	default SB_CRYPTO_NO_SHA256 if !IS_SECURE_BOOTLOADER
 	default SB_CRYPTO_CC310_SHA256 if HAS_HW_NRF_CC310
@@ -163,6 +200,14 @@ config SB_CRYPTO_NONE
 	bool "None"
 	help
 	  No hash will be present in the image.
+
+config SB_CRYPTO_PSA_SHA256
+	bool "PSA SHA256 support"
+	depends on PSA_CRYPTO
+	select SB_SHA256
+	select PSA_WANT_ALG_SHA_256
+	help
+	  Use PSA crypto (CRACEN) for SHA-256 hashing of RoT public keys.
 
 config SB_CRYPTO_PSA_SHA512
 	bool "PSA SHA512 support"

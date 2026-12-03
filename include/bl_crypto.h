@@ -282,6 +282,23 @@ int bl_ed25519_validate(const uint8_t *hash,
 			const uint8_t *signature);
 
 /**
+ * @brief Validate a FIPS 204 ML-DSA (44/65) signature via PSA Crypto (CRACEN).
+ *
+ * @param[in]  data        Firmware payload to validate.
+ * @param[in]  data_len    Length of firmware payload in bytes.
+ * @param[in]  public_key  Raw ML-DSA public key (1312B for ML-DSA-44, 1952B for ML-DSA-65).
+ * @param[in]  signature   Raw ML-DSA signature (2420B for ML-DSA-44, 3309B for ML-DSA-65).
+ *
+ * @retval 0         Signature is valid.
+ * @retval -EINVAL   Invalid parameter.
+ * @retval -ESIGINV  Signature verification failed.
+ */
+int bl_mldsa_validate(const uint8_t *data,
+		      uint32_t data_len,
+		      const uint8_t *public_key,
+		      const uint8_t *signature);
+
+/**
  * @brief Perform ED25519 key storage housekeeping operations.
  *
  * This function performs crypto key storage housekeeping for ED25519 keys.

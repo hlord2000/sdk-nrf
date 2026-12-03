@@ -72,6 +72,8 @@ static int verify_signature(const uint8_t *data, uint32_t data_len,
 	return bl_secp256r1_validate(hash2, CONFIG_SB_HASH_LEN, public_key, signature);
 #elif defined(CONFIG_SB_ED25519)
 	return bl_ed25519_validate(data, data_len, signature);
+#elif defined(CONFIG_SB_ML_DSA_44) || defined(CONFIG_SB_ML_DSA_65)
+	return bl_mldsa_validate(data, data_len, public_key, signature);
 #else
 #error "Unsupported signature type selected"
 #endif

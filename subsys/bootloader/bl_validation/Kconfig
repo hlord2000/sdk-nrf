@@ -29,6 +29,8 @@ config SB_VALIDATION_POINTER_MAGIC
 config SB_VALIDATION_INFO_CRYPTO_ID
 	int
 	range 0 255
+	default 4 if SB_ML_DSA_44
+	default 5 if SB_ML_DSA_65
 	default 1 # if SB_ECDSA_SECP256R1 && SB_SHA256
 	help
 	  The algorithm used for signing the firmware (8 bits).
@@ -63,7 +65,7 @@ config SB_VALIDATION_METADATA_OFFSET
 
 config SB_VALIDATION_STRUCT_HAS_HASH
 	bool
-	default y if !SB_CRYPTO_PSA_ED25519
+	default y if !SB_CRYPTO_PSA_ED25519 && !SB_ML_DSA_44 && !SB_ML_DSA_65
 	help
 	  Set if the struct should contain the hash field.
 
